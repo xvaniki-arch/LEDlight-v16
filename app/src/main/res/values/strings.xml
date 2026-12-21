@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">LEDlight</string>
+    <string name="tile_label">LEDlight</string>
+    <string name="widget_desc">Панель управления подсветкой</string>
+    <string name="widget_1x1_desc">Компактная кнопка вкл/выкл (1×1)</string>
+    <string name="widget_2x1_desc">Питание и быстрое меню (2×1)</string>
+</resources>
