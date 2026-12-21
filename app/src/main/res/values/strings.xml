@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">LEDlight</string>
+    <string name="tile_label">LEDlight</string>
+    <string name="widget_desc">Быстрое управление подсветкой</string>
+</resources>
