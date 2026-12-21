@@ -1,0 +1,100 @@
+package com.personal.ledcontrol
+
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.view.View
+import android.widget.RemoteViews
+import com.personal.ledcontrol.ble.BleManager
+import com.personal.ledcontrol.ble.LedPrefs
+
+class LedWidgetProvider : AppWidgetProvider() {
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        ids.forEach { renderWidget(context, manager, it) }
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        when (intent.action) {
+            ACTION_TOGGLE -> {
+                val prefs = LedPrefs(context)
+                val ble = BleManager(context)
+                val next = !prefs.isOn
+                prefs.isOn = next
+                updateAll(context)
+                ble.sendPower(next)
+            }
+            ACTION_FAV_MODE -> {
+                val prefs = LedPrefs(context)
+                val ble = BleManager(context)
+                prefs.isOn = true
+                updateAll(context)
+                ble.sendEffect(prefs.widgetFavModeCode)
+            }
+        }
+    }
+
+    companion object {
+        const val ACTION_TOGGLE = "com.personal.ledcontrol.ACTION_TOGGLE"
+        const val ACTION_FAV_MODE = "com.personal.ledcontrol.ACTION_FAV_MODE"
+
+        fun updateAll(context: Context) {
+            val mgr = AppWidgetManager.getInstance(context)
+            val ids = mgr.getAppWidgetIds(ComponentName(context, LedWidgetProvider::class.java))
+            ids.forEach { renderWidget(context, mgr, it) }
+        }
+
+        private fun renderWidget(context: Context, manager: AppWidgetManager, widgetId: Int) {
+            val prefs = LedPrefs(context)
+            val views = RemoteViews(context.packageName, R.layout.widget_led)
+
+            val bgRes = when (prefs.widgetStyle) {
+                "glass" -> R.drawable.widget_bg_glass
+                "clear" -> R.drawable.widget_bg_clear
+                else -> R.drawable.widget_bg
+            }
+            views.setInt(R.id.widget_root, "setBackgroundResource", bgRes)
+            views.setTextViewText(R.id.widget_title, prefs.selectedName)
+            views.setTextViewText(
+                R.id.widget_sub,
+                if (prefs.isOn) "Включена · ${prefs.brightness}%" else "Выключена · ${prefs.brightness}%"
+            )
+            views.setViewVisibility(R.id.widget_sub, if (prefs.widgetShowSub) View.VISIBLE else View.GONE)
+            views.setViewVisibility(R.id.widget_color_btn, if (prefs.widgetShowColor) View.VISIBLE else View.GONE)
+            views.setViewVisibility(R.id.widget_fav_btn, if (prefs.widgetShowFavMode) View.VISIBLE else View.GONE)
+
+            val togglePi = PendingIntent.getBroadcast(
+                context, 0,
+                Intent(context, LedWidgetProvider::class.java).apply { action = ACTION_TOGGLE },
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            views.setOnClickPendingIntent(R.id.widget_power_btn, togglePi)
+
+            val favPi = PendingIntent.getBroadcast(
+                context, 2,
+                Intent(context, LedWidgetProvider::class.java).apply { action = ACTION_FAV_MODE },
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            views.setOnClickPendingIntent(R.id.widget_fav_btn, favPi)
+
+            val colorPi = PendingIntent.getActivity(
+                context, 1,
+                Intent(context, PopoutActivity::class.java).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK },
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            views.setOnClickPendingIntent(R.id.widget_color_btn, colorPi)
+
+            val gearPi = PendingIntent.getActivity(
+                context, 3,
+                Intent(context, WidgetConfigActivity::class.java).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK },
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            views.setOnClickPendingIntent(R.id.widget_gear_btn, gearPi)
+
+            manager.updateAppWidget(widgetId, views)
+        }
+    }
+}
