@@ -1,0 +1,18 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget1_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/transparent">
+
+    <ImageButton
+        android:id="@+id/widget1_power_btn"
+        android:layout_width="58dp"
+        android:layout_height="58dp"
+        android:layout_gravity="center"
+        android:background="@drawable/widget_rect_off_bg"
+        android:contentDescription="Питание"
+        android:padding="15dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_widget_power"
+        android:tint="#F5EDE7" />
+</FrameLayout>
