@@ -1,0 +1,34 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget2_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="10dp">
+
+    <ImageButton
+        android:id="@+id/widget2_power_btn"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginEnd="8dp"
+        android:layout_weight="1"
+        android:background="@drawable/widget_rect_off_bg"
+        android:contentDescription="Питание"
+        android:padding="11dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_widget_power"
+        android:tint="#F5EDE7" />
+
+    <ImageButton
+        android:id="@+id/widget2_popout_btn"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:background="@drawable/widget_pill_bg"
+        android:contentDescription="Яркость и цвет"
+        android:padding="11dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_led_tile"
+        android:tint="#F5EDE7" />
+</LinearLayout>
